@@ -38,6 +38,7 @@ jobs:
         run: |
           npm install @capacitor/core@8 @capacitor/android@8
           npm install --save-dev @capacitor/cli@8
+          npm install --save-dev @capacitor/assets sharp
 
       - name: Configure Capacitor
         run: |
@@ -59,10 +60,77 @@ jobs:
           npx cap sync android
           chmod +x android/gradlew
 
+      - name: Prepare Zakerlee icon
+        run: |
+          mkdir -p android-assets
+
+          node <<'EOF'
+          const fs = require('fs');
+          const sharp = require('sharp');
+
+          async function main() {
+            const names = fs.readdirSync('www').filter(
+              f => /^(icon|apple-touch-icon|favicon|logo|android-chrome).*\.png$/i.test(f)
+            );
+
+            const candidates = [];
+
+            for (const name of names) {
+              const path = 'www/' + name;
+              const meta = await sharp(path).metadata();
+
+              if (meta.width === meta.height) {
+                candidates.push({
+                  path,
+                  width: meta.width,
+                  priority: /^(icon|apple-touch-icon|android-chrome)/i.test(name) ? 1 : 0
+                });
+              }
+            }
+
+            candidates.sort((a, b) =>
+              b.priority - a.priority || b.width - a.width
+            );
+
+            if (!candidates.length) {
+              throw new Error('Zakerlee icon not found');
+            }
+
+            const source = candidates[0];
+
+            console.log('Selected icon:', source.path);
+            console.log('Original resolution:', source.width);
+
+            await sharp(source.path)
+              .resize(1024, 1024, {
+                fit: 'contain',
+                background: '#ffffff'
+              })
+              .png()
+              .toFile('android-assets/logo.png');
+          }
+
+          main().catch(error => {
+            console.error(error);
+            process.exit(1);
+          });
+          EOF
+
+      - name: Generate Android icons and splash screen
+        run: |
+          npx capacitor-assets generate \
+            --android \
+            --assetPath android-assets \
+            --iconBackgroundColor "#FFFFFF" \
+            --iconBackgroundColorDark "#FFFFFF" \
+            --splashBackgroundColor "#FFFFFF" \
+            --splashBackgroundColorDark "#FFFFFF"
+
       - name: Set version
         run: |
           sed -i -E 's/versionCode [0-9]+/versionCode 2/' android/app/build.gradle
           sed -i -E 's/versionName "[^"]*"/versionName "1.1"/' android/app/build.gradle
+
           grep -E 'versionCode|versionName' android/app/build.gradle
 
       - name: Build Android App Bundle
