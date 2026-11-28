@@ -568,13 +568,6 @@ const CONFIG = {
   API_URL: 'https://zakerli-api.waeldahshan.workers.dev',
   FREE_USES: 3,            // عدد الطلبات المجانية
   FREE_TUTOR: 15,          // رسائل المعلّم المجانية قبل التفعيل
-  /* ===== بيانات الدفع: اكتبها هنا. أي خانة فارغة يظهر بدلها زر «اطلب البيانات عبر واتساب» ===== */
-  PAY: {
-    cliq:   { alias: 'ZAKERLEE', name: 'وائل أحمد حسين', bank: 'البنك الإسلامي الأردني' },
-    bank:   { bank: 'البنك العربي الإسلامي الدولي', bankEn: 'Arab Islamic International Bank', name: 'Wael Ahmad Dahshan', acc: '1050001253500', iban: 'JO64IIBA1050000001050001253500', swift: 'IIBAJOAM200' },
-    paypal: { email: 'waeldahshan@gmail.com', user: '@WaelDahshan', link: '' },   // link اختياري: ضع رابط paypal.me بعد التأكد منه
-    wu:     { name: 'Wael Ahmad Dahshan', country: 'Jordan – الأردن', city: '' }  // Western Union / MoneyGram
-  },
   WHATSAPP: '962779221235',
   INSTAGRAM: 'https://instagram.com/zakerle',
   SITE: 'https://dahshansoft.com',
@@ -614,7 +607,7 @@ const TR = {
     needImg: 'أضف صورة واحدة على الأقل 📸', needPdf: 'اختر ملف PDF أولاً 📄', shortText: 'النص قصير جداً، أضف المزيد ✍️', needTopic: 'اكتب الموضوع أولاً 💡',
     ready: '✨ الدرس جاهز! {0} سؤال و{1} بطاقة',
     ld: ['أقرأ المادة بتركيز...', 'أستخرج الأفكار المهمة...', 'أصنع أسئلة ذكية...', 'أكتب الشرح لكل سؤال...', 'أرتّب البطاقات...', 'لحظات وتكون جاهزة ✨'],
-    subT: '⭐ الاشتراك', subscribe: 'اشترك', myPlan: '⭐ باقتي', choosePlan: 'اختر باقتك', renewT: 'جدّد أو رقِّ باقتك', subDesc: 'اختر الباقة المناسبة، وادفع بالطريقة الأسهل لك، ثم أرسل صورة التحويل عبر واتساب ليُفعَّل حسابك على كل أجهزتك.',
+    subT: '⭐ الاشتراك', subscribe: 'حالة الحساب', myPlan: '⭐ باقتي', choosePlan: 'اختر باقتك', renewT: 'جدّد أو رقِّ باقتك', subDesc: 'يمكنك استخدام رصيد حسابك الحالي. الشراء داخل التطبيق غير متاح حالياً.',
     pl_basic: 'أساسي', pl_student: 'الطالب', pl_yearly: 'سنة كاملة', mostChosen: '⭐ الأكثر اختياراً', bestValue: '👑 الأوفر', perMonth: ' / شهرياً', perYear: ' / سنوياً',
     jod: '{0} د.أ', plOne: '💡 الدرس الواحد', plHalf: 'بنصف دينار', plQirsh: 'بـ {0} قرشاً', usd: '${0}', plUsd: 'بـ ${0}', lessonsMo: '{0} درساً شهرياً', chatMo: '{0} رسالة للمعلّم', months12: '12 شهراً بسعر 5',
     planLeft: 'بقي {0} من {1} درساً هذا الشهر · يتجدد بعد {2} يوم',
@@ -713,7 +706,7 @@ const TR = {
     needImg: 'Add at least one photo 📸', needPdf: 'Choose a PDF first 📄', shortText: 'The text is too short, add more ✍️', needTopic: 'Type a topic first 💡',
     ready: '✨ Lesson ready! {0} questions & {1} cards',
     ld: ['Reading your material...', 'Finding the key ideas...', 'Writing smart questions...', 'Explaining every answer...', 'Building flashcards...', 'Almost ready ✨'],
-    subT: '⭐ Subscription', subscribe: 'Subscribe', myPlan: '⭐ My plan', choosePlan: 'Choose your plan', renewT: 'Renew or upgrade', subDesc: 'Pick a plan, pay the easiest way for you, then send the transfer receipt on WhatsApp to activate your account on all your devices.',
+    subT: '⭐ Subscription', subscribe: 'Account status', myPlan: '⭐ My plan', choosePlan: 'Choose your plan', renewT: 'Renew or upgrade', subDesc: 'You can use your existing account balance. In-app purchases are currently unavailable.',
     pl_basic: 'Basic', pl_student: 'Student', pl_yearly: 'Full year', mostChosen: '⭐ Most popular', bestValue: '👑 Best value', perMonth: ' / month', perYear: ' / year',
     jod: '{0} JOD', plOne: '💡 Per lesson', plHalf: 'only 0.50 JOD', plQirsh: 'only 0.{0} JOD', usd: '${0}', plUsd: 'only ${0}', lessonsMo: '{0} lessons per month', chatMo: '{0} tutor messages', months12: '12 months for the price of 5',
     planLeft: '{0} of {1} lessons left this month · renews in {2} days',
@@ -1343,64 +1336,7 @@ function welcomeTrial() {
 function copyTxt(x) { try { navigator.clipboard.writeText(x); toast(t('copiedX')); } catch (e) { toast(x); } }
 /* ---------------- صفحة «كيف أدفع وأشترك؟» – تفتح من قائمة الأسعار بدون تسجيل دخول ---------------- */
 let PI_TAB = 'cliq', PI_NEXT = false;   // PI_NEXT: بعد الدخول/التسجيل نرجع لخطوات الدفع
-function payInfoView() {
-  const P = CONFIG.PAY, plan = planById(SEL_PLAN) || PLANS.find(x => x.best) || PLANS[0];
-  SEL_PLAN = plan.id;
-  const m = meNow(), uname = (m && m.u) || (S.auth && S.auth.u) || S.lastU || '';
-  const row = (label, val) => val ? `<div class="pay-row"><span class="muted small">${label}</span><b dir="auto">${esc(val)}</b><button class="btn btn-o btn-s" onclick="copyTxt(${J(val)})">📋</button></div>` : '';
-  const askWa = method => `<a class="btn btn-o mt" style="text-decoration:none" target="_blank" href="https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent(t('waAsk', appName(), t('pm_' + method), uname || '—'))}">${t('askDetails')}</a>`;
-  let body = '';
-  if (PI_TAB === 'cliq') body = P.cliq.alias ? row(t('cliqAlias'), P.cliq.alias) + row(t('accName'), P.cliq.name) + row(t('bankName'), P.cliq.bank) + `<p class="small mt" style="line-height:1.9">${t('cliqHow')}</p>` : askWa('cliq');
-  else if (PI_TAB === 'bank') body = P.bank.iban ? row(t('bankName'), P.bank.bank) + row(t('accName'), P.bank.name) + row(t('accNo'), P.bank.acc) + row('IBAN', P.bank.iban) + row('SWIFT', P.bank.swift) : askWa('bank');
-  else body = P.paypal.email ? row(t('ppEmail'), P.paypal.email) + row(t('ppUser'), P.paypal.user) + (P.paypal.link ? `<a class="btn btn-p mt" style="text-decoration:none" target="_blank" href="${esc(P.paypal.link)}">${t('ppOpen')}</a>` : '') : askWa('paypal');
-  const price = PI_TAB === 'paypal' ? t('usd', plan.usd) : t('jod', plan.jod);
-  const step = (n, title, inner) => `<div class="card mt pi-step"><div class="pi-h"><span class="pi-n">${n}</span><b>${title}</b></div>${inner}</div>`;
-  $('#app').innerHTML = `
-  <div class="top"><button class="icon-btn" onclick="go(S.user ? 'activate' : 'onb')">${back()}</button><div class="h2">💳 ${t('piTitle')}</div>${langBtn()}</div>
-  <div class="card pi-plan">
-    <div class="muted small" style="text-align:center">${t('piChosen')}</div>
-    <div style="text-align:center;font-size:40px;margin-top:4px">${planIcon(plan.id)}</div>
-    <div class="h2" style="text-align:center">${planName(plan.id)}</div>
-    <div class="pi-price">${price}</div>
-    <div class="muted small" style="text-align:center;line-height:1.8">${planFeat(plan)} · 📅 ${t('dur_' + plan.id)}</div>
-    <div class="pills mt" style="justify-content:center">${[...PLANS, ...(S.auth && S.auth.token ? [planById('topup')] : [])].map(p => `<button class="pill ${p.id === plan.id ? 'on' : ''}" onclick="SEL_PLAN='${p.id}';payInfoView()">${planIcon(p.id)} ${t('jod', p.jod)}</button>`).join('')}</div>
-  </div>
-  ${step(1, t('piS1'), `<p class="small" style="line-height:1.9">${t('piS1d')}</p>
-    ${S.auth && S.auth.token ? `<div class="tip mt">✅ ${t('piHaveAcc', esc(uname))}</div>` : `<button class="btn btn-p mt" onclick="PI_NEXT=true;ONB_MODE='reg';go('onb')">${t('doReg')}</button><button class="btn btn-o mt" onclick="PI_NEXT=true;ONB_MODE='log';go('onb')">${t('piLogin')}</button>`}`)}
-  ${step(2, t('piS2', price), `<div class="tabs mt pay-tabs">${['cliq', 'bank', 'paypal'].map(k => `<button class="${PI_TAB === k ? 'on' : ''}" onclick="PI_TAB='${k}';payInfoView()">${t('pm_' + k)}</button>`).join('')}</div><div class="mt">${body}</div>`)}
-  ${step(3, t('piS3'), `<p class="small" style="line-height:1.9">${t('piS3d')}</p>
-    <div class="label mt">${t('user')}</div><input type="text" id="piU" dir="ltr" autocapitalize="off" placeholder="${t('userPh')}" value="${esc(uname)}">
-    <button class="btn mt" style="background:#25D366;color:#fff" onclick="piSend()">💬 ${t('piSend')}</button>`)}
-  ${step(4, t('piS4'), `<p class="small" style="line-height:1.9">${t('piS4d')}</p>`)}
-  <div class="tip mt">${t('stackRule')}</div>
-  <div class="tip mt">${t('bigRule')}</div>`;
-}
-function piSend() {
-  const u = ($('#piU').value || '').trim().toLowerCase();
-  if (!u) { $('#piU').focus(); return toast(t('piNeedU')); }
-  const plan = planById(SEL_PLAN), price = PI_TAB === 'paypal' ? t('usd', plan.usd) : t('jod', plan.jod);
-  window.open(`https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent(t('waPaid', appName(), u, planName(plan.id), price, t('pm_' + PI_TAB)))}`, '_blank');
-}
-function payBox() {
-  if (!PAY_TAB) PAY_TAB = LANG === 'ar' ? 'cliq' : 'paypal';
-  const P = CONFIG.PAY, m = meNow(), plan = planById(SEL_PLAN) || PLANS[1];
-  if (!['cliq', 'bank', 'paypal'].includes(PAY_TAB)) PAY_TAB = LANG === 'ar' ? 'cliq' : 'paypal';
-  const row = (label, val) => val ? `<div class="pay-row"><span class="muted small">${label}</span><b dir="auto">${esc(val)}</b><button class="btn btn-o btn-s" onclick="copyTxt(${J(val)})">📋</button></div>` : '';
-  const askWa = method => `<a class="btn btn-o mt" style="text-decoration:none" target="_blank" href="https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent(t('waAsk', appName(), t('pm_' + method), m.u))}">${t('askDetails')}</a>`;
-  let body = '';
-  if (PAY_TAB === 'cliq') body = P.cliq.alias ? row(t('cliqAlias'), P.cliq.alias) + row(t('accName'), P.cliq.name) + row(t('bankName'), P.cliq.bank) + `<p class="muted small mt">${t('cliqHow')}</p>` : askWa('cliq');
-  else if (PAY_TAB === 'bank') body = P.bank.iban ? row(t('bankName'), P.bank.bank) + row('Bank', P.bank.bankEn) + row(t('accName'), P.bank.name) + row(t('accNo'), P.bank.acc) + row('IBAN', P.bank.iban) + row('SWIFT', P.bank.swift) : askWa('bank');
-  else if (PAY_TAB === 'paypal') body = P.paypal.email ? row(t('ppEmail'), P.paypal.email) + row(t('ppUser'), P.paypal.user) + (P.paypal.link ? `<a class="btn btn-p mt" style="text-decoration:none" target="_blank" href="${esc(P.paypal.link)}">${t('ppOpen')}</a>` : '') + `<p class="muted small mt">${t('ppHow', t('usd', plan.usd))}</p>` : askWa('paypal');
-  else body = P.wu.name ? row(t('wuName'), P.wu.name) + row(t('wuCountry'), P.wu.country) + row(t('wuCity'), P.wu.city) + `<p class="muted small mt">${t('wuHow')}</p>` : askWa('wu');
-  const msg = t('waPaid', appName(), m.u, planName(plan.id), priceTxt(plan), t('pm_' + PAY_TAB));
-  return `<div class="card mt pay">
-    <div class="h3">${t('payT', planName(plan.id), priceTxt(plan))}</div>
-    <div class="tabs mt pay-tabs">${['cliq', 'bank', 'paypal'].map(k => `<button class="${PAY_TAB === k ? 'on' : ''}" onclick="PAY_TAB='${k}';if('${k}'!=='paypal'&&CUR==='usd'&&LANG==='ar')CUR='jod';activateView()">${t('pm_' + k)}</button>`).join('')}</div>
-    <div class="mt">${body}</div>
-    <a class="btn mt" style="background:#25D366;color:#fff;text-decoration:none" href="https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent(msg)}" target="_blank">${t('sentPay')}</a>
-    <p class="muted small mt" style="text-align:center">${t('afterPay')}</p>
-  </div>`;
-}
+function payInfoView() { if (!meNow()) { ONB_MODE='log'; return onboarding(); } return activateView(); }
 function activateView() {
   VIEW = 'activate'; renderNav();
   const m = meNow();
@@ -1415,35 +1351,11 @@ function activateView() {
     : `<div class="hero" style="text-align:center"><div style="font-size:46px;position:relative;z-index:1">${m.left && !m.expired && !m.tOver ? '🎁' : '🔒'}</div>
        <div class="h1" style="position:relative;z-index:1">${trialTxt(m)}</div>
        <p style="position:relative;z-index:1;line-height:1.9;margin-top:6px;opacity:.95">${t('subDesc')}</p></div>`;
-  const cards = PLANS.map(p => `<button class="plan ${SEL_PLAN === p.id ? 'on' : ''} ${p.best ? 'best' : ''}" onclick="sfx('tap');SEL_PLAN='${p.id}';go('payInfo')">
-      ${p.best ? `<span class="ribbon">${t('mostChosen')}</span>` : p.save ? `<span class="ribbon gold">${t('bestValue')}</span>` : ''}
-      <div class="plan-ic">${planIcon(p.id)}</div>
-      <div class="plan-n">${planName(p.id)}</div>
-      <div class="plan-p">${priceTxt(p)}</div>
-      <div class="per-lesson">${perLesson(p)}</div>
-      <div class="plan-f">${planFeat(p)}<br>📅 ${t('dur_' + p.id)}</div>
-    </button>`).join('');
   $('#app').innerHTML = `
-  <div class="top"><button class="icon-btn" onclick="go('home')">${back()}</button><div class="h2">${t('subT')}</div>
-    <button class="lang-btn" onclick="CUR=curNow()==='jod'?'usd':'jod';PAY_TAB=CUR==='usd'?'paypal':(PAY_TAB==='paypal'?'cliq':PAY_TAB);activateView()">${curNow() === 'jod' ? '$ USD' : 'د.أ JOD'}</button></div>
+  <div class="top"><button class="icon-btn" onclick="go('home')">${back()}</button><div class="h2">${t('subT')}</div>${langBtn()}</div>
   ${head}
-  <div class="h2 mt2">${m.active ? t('renewT') : t('choosePlan')}</div>
-  <div class="muted small" style="margin-top:4px">👆 ${t('tapPlan')}</div>
-  <div class="plans mt">${cards}</div>
-  <div class="tip mt">${t('stackRule')}</div>
-  <div class="card mt tu-card ${SEL_PLAN === 'topup' ? 'on' : ''}">
-    <div class="row" style="gap:10px;align-items:center"><div class="tu-ic">➕</div><div class="tu-tx"><b>${t('tuTitle')}</b><small>${t('tuSub')}</small></div></div>
-    <div class="row mt" style="justify-content:center;align-items:center;gap:14px">
-      <button class="btn btn-o btn-s" style="width:44px" onclick="TU_N=Math.max(${TOPUP.min},TU_N-1);SEL_PLAN='topup';activateView()">−</button>
-      <b style="font-size:24px;min-width:34px;text-align:center">${TU_N}</b>
-      <button class="btn btn-o btn-s" style="width:44px" onclick="TU_N=Math.min(50,TU_N+1);SEL_PLAN='topup';activateView()">+</button>
-      <span class="tu-p">${priceTxt(planById('topup'))}</span>
-    </div>
-    <button class="btn btn-p mt" onclick="sfx('tap');SEL_PLAN='topup';go('payInfo')">${t('tuChoose')}</button>
-  </div>
-  <div class="tip mt">${t('bigRule')}</div>
-  <button class="btn btn-o mt" id="rfBtn" onclick="this.disabled=true;refreshMe(true).then(()=>activateView())">${t('refresh')}</button>
-  <div class="card mt">${t('actFeat').map(f => `<div class="list-row"><span>✅ ${f}</span></div>`).join('')}<div class="list-row"><span>✅ ${t('featDevices')}</span></div></div>`;
+  <div class="card mt">${LANG === 'ar' ? 'يمكنك استخدام رصيد حسابك الحالي. الشراء داخل التطبيق غير متاح حالياً.' : 'You can use your existing account balance. In-app purchases are currently unavailable.'}</div>
+  <button class="btn btn-o mt" onclick="this.disabled=true;refreshMe(true).then(()=>activateView())">${t('refresh')}</button>`;
 }
 
 /* ---------------- مجموعات تجريبية ---------------- */
@@ -1577,7 +1489,7 @@ function onboarding() {
   const u = $('#oU') ? $('#oU').value : (S.lastU || ''), pw = $('#oP') ? $('#oP').value : '';
   const other = LANG === 'ar' ? CONFIG.APP_NAME.en : CONFIG.APP_NAME.ar;
   const cat = [['lesson', '📖'], ['quiz', '📝'], ['cards', '🃏'], ['mindmap', '🧠'], ['written', '✍️'], ['tutor', '🤖']];
-  const inApp = isAppMode();   // داخل تطبيق الهاتف (أندرويد أو أيقونة الآيفون): الشاشة المختصرة
+  const inApp = true;   // داخل تطبيق الهاتف (أندرويد أو أيقونة الآيفون): الشاشة المختصرة
   const app = $('#app'); app.className = inApp ? '' : 'wide';
   app.innerHTML = `<div class="lg fade">
     <div class="lg-hero">
@@ -1652,19 +1564,7 @@ function onboarding() {
         ]).map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
       </section>`}
 
-      <section class="lg-box lg-pr">
-        <div class="lg-h">💳 ${t('lgPrT')}</div>
-        <div class="lg-free">🎁 ${t('lgFree')}</div>
-        ${PLANS.map(p => `<div class="lg-plan ${p.best ? 'best' : ''}" role="button" tabindex="0" onclick="sfx('tap');SEL_PLAN='${p.id}';go('payInfo')">
-          <div class="lg-plan-i">${planIcon(p.id)}</div>
-          <div class="lg-plan-n"><b>${planName(p.id)}${p.best ? ' <span class="lg-best">' + t('mostChosen') + '</span>' : ''}</b><small>${p.months ? t('perMonthN', p.lessons) : t('nLessonsF', p.lessons)} · ${t('dur_' + p.id)}${p.gift ? ' · ' + giftTxt(p) : ''}</small></div>
-          <div class="lg-plan-p"><b>${t('jod', p.jod)}</b><small>$${p.usd}</small></div>
-          <div class="per-lesson">${perLesson(p)}</div>
-        </div>`).join('')}
-        <div class="lg-tu">${t('stackRule')}</div>
-        <button class="btn btn-p mt" onclick="sfx('tap');go('payInfo')">💳 ${t('piHow')}</button>
-        <div class="muted small" style="text-align:center;line-height:1.8;margin-top:4px">${t('lgPay')}</div>
-      </section>`}
+`}
     </div>
 
     ${inApp ? '' : `<section class="lg-cat">
@@ -1683,7 +1583,6 @@ function onboarding() {
     </section>`}
     <div class="visits" id="visits">${VISITS ? visitsHtml() : ''}</div>
     <div class="lg-foot">${t('dev')} <b>Zakerlee Apps</b></div>
-    <div style="text-align:center;margin:8px 0 14px"><a class="adm-btn" href="https://zakerli-api.waeldahshan.workers.dev/?admin" target="_blank" rel="noopener">${LANG === 'ar' ? 'الإدارة' : 'Admin'}</a></div>
   </div>`;
 }
 /* رابط المسوّق: zakerlee.com/?ref=الكود – يُحفظ 60 يوماً ويُرسل عند التسجيل */
@@ -1703,7 +1602,7 @@ function devFp() {
   return _FP;
 }
 function isAppMode() {
-  return /ZakerliApp/.test(navigator.userAgent) || navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  return true;
 }
 function iosHelp() {
   const o = document.createElement('div'); o.className = 'overlay'; o.onclick = e => { if (e.target === o) o.remove(); };
@@ -1874,7 +1773,7 @@ function create() {
     <div><div class="label">${t('diffL')}</div><div class="pills">${[['quick', t('d_quick')], ['easy', t('d_easy')], ['med', t('d_med')], ['hard', t('d_hard')]].map(([k, l]) => `<button class="pill ${k === 'quick' ? 'quick ' : ''}${CR.diff === k ? 'on' : ''}" onclick="crSave();CR.diff='${k}';go('create')">${l}</button>`).join('')}</div>${CR.diff === 'quick' ? `<div class="tip mt">${t('quickTip')}</div>` : ''}</div>
   </div>
   <button class="btn btn-p mt2" onclick="generate()">${t('make')}</button>
-  <a class="share-wa" href="https://wa.me/?text=${encodeURIComponent(t('shareMsg'))}" target="_blank" rel="noopener">${t('shareBtn')}</a>`;
+`;
   if (CR.src === 'image') renderThumbs();
   if (CR.src === 'text') { const ta = $('#crText'); const up = () => { $('#cnt').textContent = t('chars', ta.value.length); CR.text = ta.value; autoHint(); }; ta.oninput = up; up(); }
   autoHint();
@@ -2647,7 +2546,7 @@ function profileView() {
     <div><div class="label">${t('name')}</div><input type="text" value="${esc(S.user.name)}" maxlength="25" onchange="S.user.name=this.value.trim()||S.user.name;save();toast(t('saved'))"></div>
   </div>
   <div class="card mt">${sw('sound', 'sound')}${sw('dark', 'dark')}
-    <div class="list-row" onclick="shareApp()" style="cursor:pointer"><span>${t('shareApp')}</span><span>${back() === '→' ? '←' : '→'}</span></div>
+
     <div class="list-row" onclick="resetAll()" style="cursor:pointer;color:var(--r)"><span>${t('reset')}</span><span>${back() === '→' ? '←' : '→'}</span></div>
   </div>
   ${S.auth && S.auth.token ? `<button class="btn mt2" onclick="logout()" style="width:100%;background:#DC2626;color:#fff;font-size:18px;font-weight:800;padding:16px;border-radius:14px;box-shadow:0 8px 20px rgba(220,38,38,.3)">${t('logout')}</button>` : ''}
@@ -2656,8 +2555,8 @@ function profileView() {
     <div class="h3" style="color:var(--t)">${appName()}</div>
     <div>${t('version')}</div>
     <div class="mt">${t('dev')} <b>Zakerlee Apps</b></div>
-    <a class="wa" href="https://wa.me/${CONFIG.WHATSAPP}" target="_blank">${t('wa')}</a>
-    <div class="mt"><a href="${CONFIG.INSTAGRAM}" target="_blank">${t('insta')}</a></div>
+    <a href="https://zakerlee.com/privacy.html" target="_blank" rel="noopener">${LANG === 'ar' ? 'سياسة الخصوصية' : 'Privacy policy'}</a>
+
   </div>`;
 }
 function accCard() {
@@ -2703,6 +2602,6 @@ async function boot() {
 }
 boot();
 </script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "16a1e914cddc4c8eb13c36e3bb83e2d0"}'></script><!-- End Cloudflare Web Analytics -->
+
 </body>
 </html>
